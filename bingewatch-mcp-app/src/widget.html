@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>__APP_NAME__ Dashboard</title>
+    <style>
+      html, body { margin: 0; min-height: 100vh; box-sizing: border-box; }
+      body {
+        background: linear-gradient(145deg, #0c0c14 0%, #15152a 35%, #0f0f1a 100%) !important;
+        color: #e8e4dd !important;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+      }
+      body[data-theme="light"] {
+        background: linear-gradient(145deg, #e8e4dc 0%, #d4cfc4 50%, #ebe7e0 100%) !important;
+        color: #2c2825 !important;
+      }
+      #binge-app { transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+      body[data-theme="light"] #binge-app {
+        background: linear-gradient(180deg, rgba(255,253,248,0.98) 0%, rgba(248,245,238,0.99) 100%) !important;
+        border-color: rgba(180,160,120,0.35) !important;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.04) inset !important;
+      }
+      #binge-header { transition: background 0.25s ease, border-color 0.25s ease; }
+      body[data-theme="light"] #binge-header {
+        background: linear-gradient(90deg, rgba(201,162,39,0.12) 0%, rgba(212,175,125,0.06) 100%) !important;
+        border-bottom-color: rgba(180,160,120,0.25) !important;
+      }
+      body[data-theme="light"] #binge-header .nav-brand-text { color: #2c2825 !important; }
+      body[data-theme="light"] #binge-app main section,
+      body[data-theme="light"] #binge-app .binge-section {
+        background: linear-gradient(165deg, rgba(255,252,245,0.9), rgba(248,245,238,0.95)) !important;
+        border-color: rgba(180,160,120,0.2) !important;
+      }
+      body[data-theme="light"] #binge-app h2,
+      body[data-theme="light"] #binge-app .section-title { color: #2c2825 !important; }
+      body[data-theme="light"] #binge-app .muted,
+      body[data-theme="light"] #binge-app #results-meta,
+      body[data-theme="light"] #binge-app #detail-state,
+      body[data-theme="light"] #binge-app #recommend-state,
+      body[data-theme="light"] #binge-app #results-feedback { color: #5c5548 !important; }
+      body[data-theme="light"] #binge-app input,
+      body[data-theme="light"] #binge-app select {
+        background: rgba(255,255,255,0.9) !important;
+        border-color: rgba(180,160,120,0.4) !important;
+        color: #2c2825 !important;
+      }
+      body[data-theme="light"] [style*="chip-style"] {
+        background: rgba(255,252,245,0.9) !important;
+        border-color: rgba(180,160,120,0.35) !important;
+        color: #3d3832 !important;
+      }
+      .theme-toggle {
+        display: flex; align-items: center; gap: 0;
+        background: rgba(22,21,35,0.6);
+        border: 1px solid rgba(212,175,125,0.2);
+        border-radius: 999px;
+        padding: 3px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      }
+      body[data-theme="light"] .theme-toggle {
+        background: rgba(255,252,245,0.9);
+        border-color: rgba(180,160,120,0.35);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      }
+      .theme-toggle button {
+        padding: 6px 14px;
+        border: none;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        cursor: pointer;
+        background: transparent;
+        color: #a89f8e;
+        transition: background 0.2s, color 0.2s;
+      }
+      body[data-theme="light"] .theme-toggle button { color: #6b6356; }
+      .theme-toggle button.active {
+        background: linear-gradient(135deg, #e8c97a, #c9a227);
+        color: #1a1814;
+        box-shadow: 0 2px 8px rgba(201,162,39,0.35);
+      }
+      body[data-theme="light"] .theme-toggle button.active {
+        background: linear-gradient(135deg, #c9a227, #a8841a);
+        color: #fff;
+      }
+      .theme-toggle button:hover:not(.active) { background: rgba(212,175,125,0.15); color: #e0d9c8; }
+      body[data-theme="light"] .theme-toggle button:hover:not(.active) { background: rgba(201,162,39,0.2); color: #2c2825; }
+      #search-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(201,162,39,0.4); }
+      #search-input:focus { border-color: rgba(212,175,125,0.45) !important; box-shadow: 0 0 0 2px rgba(212,175,125,0.15); }
+      [data-chip]:hover { background: rgba(212,175,125,0.15); border-color: rgba(212,175,125,0.35); }
+      #results-grid button:hover { border-color: rgba(212,175,125,0.35); background: rgba(40,38,55,0.8); }
+      #recommend-list button:hover { border-color: rgba(212,175,125,0.3); background: rgba(40,38,55,0.7); }
+      .rec-mode-btn { transition: box-shadow 0.2s, transform 0.15s; }
+      .rec-mode-btn.rec-mode-active { box-shadow: 0 0 0 2px rgba(201,162,39,0.6); }
+      .rec-mode-btn:not(.rec-mode-active) { opacity: 0.9; }
+      .rec-mode-btn.rec-mode-active { opacity: 1; }
+      body[data-theme="light"] #results-grid button:hover { background: rgba(248,245,238,0.95); }
+      body[data-theme="light"] #recommend-list button:hover { background: rgba(248,245,238,0.9); }
+      body[data-theme="light"] #binge-app #results-grid button,
+      body[data-theme="light"] #binge-app #details-panel,
+      body[data-theme="light"] #binge-app #recommend-list { color: #2c2825 !important; }
+      body[data-theme="light"] #binge-app #details-panel a,
+      body[data-theme="light"] #binge-app #recommend-list strong { color: #1a5270; }
+      body[data-theme="light"] #recommend-actions .rec-mode-btn:not(.rec-mode-active) {
+        background: rgba(248,245,238,0.95) !important;
+        color: #3d3832 !important;
+        border: 1px solid rgba(180,160,120,0.4) !important;
+      }
+      body[data-theme="light"] #recommend-actions .rec-mode-btn.rec-mode-active {
+        box-shadow: 0 0 0 2px rgba(180,120,40,0.5);
+      }
+      body[data-theme="light"] #binge-app #details-panel div,
+      body[data-theme="light"] #binge-app #details-panel p,
+      body[data-theme="light"] #binge-app #details-panel span { color: #2c2825 !important; }
+      body[data-theme="light"] #binge-app #details-panel [style*="color:#a89f8e"] { color: #5c5548 !important; }
+      body[data-theme="light"] #binge-app #details-panel [style*="color:#e0d9c8"] { color: #3d3832 !important; }
+      body[data-theme="light"] #binge-app #details-panel [style*="color:#c4bcad"] { color: #4a4540 !important; }
+      body[data-theme="light"] #binge-app #details-panel [style*="color:#e8c97a"] { color: #a8841a !important; }
+      body[data-theme="light"] #binge-app #details-panel button { background: rgba(255,252,245,0.95) !important; border-color: rgba(180,160,120,0.45) !important; color: #2c2825 !important; }
+      body[data-theme="light"] #binge-app #details-panel > div { border-color: rgba(180,160,120,0.15) !important; }
+      body[data-theme="light"] #binge-app .binge-section > div[style*="dashed"],
+      body[data-theme="light"] #binge-app #results-grid > div[style*="dashed"],
+      body[data-theme="light"] #binge-app #recommend-list > div {
+        background: rgba(248,245,238,0.9) !important;
+        border-color: rgba(180,160,120,0.35) !important;
+        color: #3d3832 !important;
+      }
+      body[data-theme="light"] #binge-app #results-grid button div[style*="color:#f0e9dc"] { color: #2c2825 !important; }
+      body[data-theme="light"] #binge-app #results-grid button div[style*="color:#a89f8e"] { color: #5c5548 !important; }
+      body[data-theme="light"] #binge-app #recommend-list button div { color: #2c2825 !important; }
+      body[data-theme="light"] #binge-app #recommend-list button [style*="color:#e8c97a"] { color: #a8841a !important; }
+      body[data-theme="light"] #binge-app #recommend-list button [style*="color:#a89f8e"] { color: #5c5548 !important; }
+      body[data-theme="light"] #binge-app #recommend-list button [style*="color:#c4bcad"] { color: #4a4540 !important; }
+      body[data-theme="light"] #binge-app [aria-label="No poster available"] { background: rgba(235,230,220,0.8) !important; color: #5c5548 !important; border-color: rgba(180,160,120,0.35) !important; }
+    </style>
+  </head>
+  <body data-bingewatch="v2" data-theme="dark"
+    style="margin:0;background:linear-gradient(145deg,#0c0c14 0%,#15152a 35%,#0f0f1a 100%);color:#e8e4dd;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;"
+  >
+    <div style="padding:20px;box-sizing:border-box;">
+      <div id="binge-app"
+        style="max-width:1200px;margin:0 auto;background:linear-gradient(180deg,rgba(30,28,45,0.95) 0%,rgba(22,21,35,0.98) 100%);border:1px solid rgba(212,175,125,0.18);border-radius:24px;box-shadow:0 24px 48px rgba(0,0,0,0.4),0 0 0 1px rgba(255,255,255,0.03) inset;overflow:hidden;"
+      >
+        <header id="binge-header"
+          style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;border-bottom:1px solid rgba(212,175,125,0.15);background:linear-gradient(90deg,rgba(212,175,125,0.08) 0%,rgba(201,162,39,0.04) 50%,transparent 100%);"
+        >
+          <div style="display:flex;align-items:center;gap:12px;" class="nav-brand">
+            <div
+              style="width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#e8c97a,#c9a227);box-shadow:0 0 12px rgba(201,162,39,0.4);"
+            ></div>
+            <div class="nav-brand-text" style="font-weight:800;letter-spacing:0.06em;text-transform:lowercase;font-size:1.1rem;color:#f0e9dc;">__APP_NAME__</div>
+          </div>
+          <div class="theme-toggle" role="group" aria-label="Theme">
+            <button type="button" id="theme-dark" aria-pressed="true">Dark</button>
+            <button type="button" id="theme-light" aria-pressed="false">Light</button>
+          </div>
+        </header>
+
+        <main style="padding:24px;display:grid;gap:20px;">
+          <section class="binge-section"
+            style="background:linear-gradient(165deg,rgba(40,38,55,0.8),rgba(28,26,42,0.9));border:1px solid rgba(212,175,125,0.12);border-radius:18px;padding:20px;"
+          >
+            <div style="display:grid;grid-template-columns:1.8fr 0.8fr 0.7fr 0.7fr auto;gap:12px;align-items:end;" id="search-grid">
+              <label style="display:grid;gap:8px;">
+                <span style="font-size:0.75rem;font-weight:600;letter-spacing:0.04em;color:#a89f8e;text-transform:uppercase;">Search titles</span>
+                <input
+                  id="search-input"
+                  type="text"
+                  placeholder="Interstellar, Dark, Batman..."
+                  style="height:44px;border-radius:12px;border:1px solid rgba(212,175,125,0.2);background:rgba(15,14,22,0.7);color:#f0e9dc;padding:0 14px;font-size:0.95rem;outline:none;transition:border-color 0.2s,box-shadow 0.2s;"
+                />
+              </label>
+              <label style="display:grid;gap:8px;">
+                <span style="font-size:0.75rem;font-weight:600;letter-spacing:0.04em;color:#a89f8e;text-transform:uppercase;">Type</span>
+                <select
+                  id="type-select"
+                  style="height:44px;border-radius:12px;border:1px solid rgba(212,175,125,0.2);background:rgba(15,14,22,0.7);color:#f0e9dc;padding:0 12px;font-size:0.9rem;outline:none;"
+                >
+                  <option value="">All</option>
+                  <option value="movie">Movie</option>
+                  <option value="series">Series</option>
+                  <option value="episode">Episode</option>
+                </select>
+              </label>
+              <label style="display:grid;gap:8px;">
+                <span style="font-size:0.75rem;font-weight:600;letter-spacing:0.04em;color:#a89f8e;text-transform:uppercase;">Year</span>
+                <input
+                  id="year-input"
+                  type="number"
+                  min="1800"
+                  max="2100"
+                  placeholder="—"
+                  style="height:44px;border-radius:12px;border:1px solid rgba(212,175,125,0.2);background:rgba(15,14,22,0.7);color:#f0e9dc;padding:0 12px;font-size:0.9rem;outline:none;"
+                />
+              </label>
+              <label style="display:grid;gap:8px;">
+                <span style="font-size:0.75rem;font-weight:600;letter-spacing:0.04em;color:#a89f8e;text-transform:uppercase;">Plot</span>
+                <select
+                  id="plot-select"
+                  style="height:44px;border-radius:12px;border:1px solid rgba(212,175,125,0.2);background:rgba(15,14,22,0.7);color:#f0e9dc;padding:0 12px;font-size:0.9rem;outline:none;"
+                >
+                  <option value="short">Short</option>
+                  <option value="full">Full</option>
+                </select>
+              </label>
+              <button
+                id="search-btn"
+                type="button"
+                style="height:44px;border:none;border-radius:12px;padding:0 20px;font-weight:700;font-size:0.9rem;letter-spacing:0.03em;color:#1a1814;background:linear-gradient(180deg,#e8c97a 0%,#c9a227 100%);box-shadow:0 4px 12px rgba(201,162,39,0.3);cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;"
+              >
+                Search
+              </button>
+            </div>
+            <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+              <button data-chip="Inception" type="button" style="chip-style">Inception</button>
+              <button data-chip="Stranger Things" type="button" style="chip-style">Stranger Things</button>
+              <button data-chip="The Office" type="button" style="chip-style">The Office</button>
+              <button data-chip="Breaking Bad" type="button" style="chip-style">Breaking Bad</button>
+            </div>
+          </section>
+
+          <section style="display:grid;grid-template-columns:1.05fr 1.35fr;gap:20px;" id="content-grid">
+            <section class="binge-section"
+              style="background:linear-gradient(165deg,rgba(40,38,55,0.8),rgba(28,26,42,0.9));border:1px solid rgba(212,175,125,0.12);border-radius:18px;padding:20px;min-height:360px;display:grid;grid-template-rows:auto auto 1fr;"
+            >
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <h2 class="section-title" style="margin:0;font-size:1.05rem;font-weight:700;letter-spacing:0.02em;color:#f0e9dc;">Results</h2>
+                <div id="results-meta" style="font-size:0.8rem;color:#a89f8e;">No search yet</div>
+              </div>
+              <div id="results-feedback" class="muted" style="margin-top:10px;font-size:0.88rem;color:#c4bcad;"></div>
+              <div
+                id="results-grid"
+                style="margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;align-content:start;"
+                aria-live="polite"
+              ></div>
+            </section>
+
+            <section style="display:grid;gap:20px;align-content:start;">
+              <section class="binge-section"
+                style="background:linear-gradient(165deg,rgba(40,38,55,0.8),rgba(28,26,42,0.9));border:1px solid rgba(212,175,125,0.12);border-radius:18px;padding:20px;"
+              >
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <h2 class="section-title" style="margin:0;font-size:1.05rem;font-weight:700;letter-spacing:0.02em;color:#f0e9dc;">Title Details</h2>
+                  <div id="detail-state" style="font-size:0.8rem;color:#a89f8e;">Select a result</div>
+                </div>
+                <div id="details-panel" style="margin-top:14px;"></div>
+              </section>
+
+              <section class="binge-section"
+                style="background:linear-gradient(165deg,rgba(40,38,55,0.8),rgba(28,26,42,0.9));border:1px solid rgba(212,175,125,0.12);border-radius:18px;padding:20px;"
+              >
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <h2 class="section-title" style="margin:0;font-size:1.05rem;font-weight:700;letter-spacing:0.02em;color:#f0e9dc;">Recommendations</h2>
+                  <div id="recommend-state" style="font-size:0.8rem;color:#a89f8e;">No title selected</div>
+                </div>
+                <div id="recommend-actions" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;"></div>
+                <div id="recommend-list" style="margin-top:14px;display:grid;gap:12px;"></div>
+              </section>
+            </section>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const API_BASE = "__API_BASE__";
+        const APP_NAME = "__APP_NAME__";
+        const THEME_KEY = "bingewatch-theme";
+        const state = {
+          selectedId: null,
+          selectedDetail: null,
+          searchResults: [],
+          lastQuery: "",
+          plot: "short",
+          recommendationMode: null
+        };
+
+        function getTheme() {
+          try {
+            const t = localStorage.getItem(THEME_KEY);
+            return t === "light" || t === "dark" ? t : "dark";
+          } catch (e) { return "dark"; }
+        }
+        function setTheme(theme) {
+          document.body.setAttribute("data-theme", theme);
+          try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+          const darkBtn = document.getElementById("theme-dark");
+          const lightBtn = document.getElementById("theme-light");
+          if (darkBtn) { darkBtn.classList.toggle("active", theme === "dark"); darkBtn.setAttribute("aria-pressed", theme === "dark"); }
+          if (lightBtn) { lightBtn.classList.toggle("active", theme === "light"); lightBtn.setAttribute("aria-pressed", theme === "light"); }
+        }
+
+        const el = {
+          searchInput: document.getElementById("search-input"),
+          typeSelect: document.getElementById("type-select"),
+          yearInput: document.getElementById("year-input"),
+          plotSelect: document.getElementById("plot-select"),
+          searchBtn: document.getElementById("search-btn"),
+          resultsMeta: document.getElementById("results-meta"),
+          resultsFeedback: document.getElementById("results-feedback"),
+          resultsGrid: document.getElementById("results-grid"),
+          detailsPanel: document.getElementById("details-panel"),
+          detailState: document.getElementById("detail-state"),
+          recommendActions: document.getElementById("recommend-actions"),
+          recommendList: document.getElementById("recommend-list"),
+          recommendState: document.getElementById("recommend-state")
+        };
+
+        const chipStyle =
+          "font-size:0.8rem;color:#e0d9c8;background:rgba(40,38,55,0.9);border:1px solid rgba(212,175,125,0.2);padding:8px 14px;border-radius:999px;cursor:pointer;transition:background 0.15s,border-color 0.15s;";
+        document.querySelectorAll('[style="chip-style"]').forEach((node) => node.setAttribute("style", chipStyle));
+
+        function escapeHtml(value) {
+          return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+
+        function apiUrl(path, params) {
+          const base = API_BASE || window.location.origin;
+          const url = new URL(path, base.endsWith("/") ? base : base + "/");
+          if (params) {
+            Object.entries(params).forEach(([k, v]) => {
+              if (v !== undefined && v !== null && String(v).trim() !== "") url.searchParams.set(k, String(v));
+            });
+          }
+          return url.toString();
+        }
+
+        async function getJson(path, params) {
+          const response = await fetch(apiUrl(path, params), {
+            headers: {
+              Accept: "application/json",
+              "ngrok-skip-browser-warning": "true"
+            }
+          });
+          const contentType = (response.headers.get("content-type") || "").toLowerCase();
+          const data = contentType.includes("application/json")
+            ? await response.json().catch(() => ({}))
+            : await response
+                .text()
+                .then(function (text) {
+                  return {
+                    error: text && text.trim().startsWith("<")
+                      ? "Received HTML instead of JSON (likely tunnel warning/interstitial)."
+                      : text || "Non-JSON response"
+                  };
+                })
+                .catch(() => ({}));
+          if (!response.ok) {
+            throw new Error(data.error || "Request failed");
+          }
+          if (!contentType.includes("application/json")) {
+            throw new Error(data.error || "Expected JSON response");
+          }
+          return data;
+        }
+
+        function loadingCard(count) {
+          return Array.from({ length: count || 4 })
+            .map(
+              () =>
+                '<div style="border-radius:14px;border:1px solid rgba(212,175,125,0.1);background:rgba(28,26,42,0.6);padding:10px;display:grid;gap:10px;">' +
+                '<div style="height:180px;border-radius:10px;background:linear-gradient(90deg,rgba(212,175,125,0.06),rgba(212,175,125,0.1),rgba(212,175,125,0.06));"></div>' +
+                '<div style="height:10px;border-radius:999px;background:rgba(212,175,125,0.12);"></div>' +
+                '<div style="height:10px;width:70%;border-radius:999px;background:rgba(212,175,125,0.08);"></div>' +
+                "</div>"
+            )
+            .join("");
+        }
+
+        function posterSrc(url) {
+          if (!url || url === "N/A") return null;
+          const base = (API_BASE || (typeof window !== "undefined" && window.location && window.location.origin) || "").replace(/\/+$/, "");
+          return base ? base + "/api/poster?url=" + encodeURIComponent(url) : url;
+        }
+        function renderPoster(url, alt, height) {
+          const src = posterSrc(url);
+          if (src) {
+            return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(alt) + '" style="width:100%;height:' + (height || 190) + 'px;object-fit:cover;border-radius:12px;display:block;background:#1a1825;" loading="lazy" />';
+          }
+          return (
+            '<div aria-label="No poster available" style="width:100%;height:' +
+            (height || 190) +
+            'px;border-radius:12px;border:1px dashed rgba(212,175,125,0.2);background:rgba(28,26,42,0.5);display:grid;place-items:center;color:#a89f8e;font-size:0.82rem;text-align:center;padding:12px;box-sizing:border-box;">No Poster</div>'
+          );
+        }
+
+        function renderResults(results) {
+          if (!results || results.length === 0) {
+            el.resultsGrid.innerHTML =
+              '<div style="grid-column:1/-1;border:1px dashed rgba(212,175,125,0.2);border-radius:14px;padding:18px;color:#a89f8e;background:rgba(28,26,42,0.4);font-size:0.9rem;">No results. Try another title or remove filters.</div>';
+            return;
+          }
+
+          el.resultsGrid.innerHTML = results
+            .map((item) => {
+              const active = state.selectedId === item.imdbId;
+              return (
+                '<button type="button" data-imdb-id="' +
+                escapeHtml(item.imdbId) +
+                '" style="text-align:left;border-radius:14px;border:' +
+                (active ? "2px solid rgba(201,162,39,0.6)" : "1px solid rgba(212,175,125,0.15)") +
+                ";background:" +
+                (active ? "rgba(201,162,39,0.12)" : "rgba(28,26,42,0.5)") +
+                ';padding:10px;display:grid;gap:10px;cursor:pointer;color:inherit;transition:border-color 0.15s,background 0.15s;">' +
+                renderPoster(item.posterUrl, item.title, 190) +
+                '<div style="font-size:0.9rem;font-weight:700;line-height:1.3;color:#f0e9dc;">' +
+                escapeHtml(item.title) +
+                "</div>" +
+                '<div style="display:flex;justify-content:space-between;gap:8px;font-size:0.78rem;color:#a89f8e;">' +
+                "<span>" +
+                escapeHtml(item.year || "Unknown") +
+                "</span>" +
+                "<span>" +
+                escapeHtml(item.type || "title") +
+                "</span>" +
+                "</div>" +
+                "</button>"
+              );
+            })
+            .join("");
+        }
+
+        function renderDetails(detail) {
+          if (!detail) {
+            el.detailsPanel.innerHTML =
+              '<div style="border:1px dashed rgba(212,175,125,0.2);border-radius:14px;padding:18px;color:#a89f8e;background:rgba(28,26,42,0.4);font-size:0.9rem;">Select a movie or series from search results to load poster, ratings, and metadata.</div>';
+            state.recommendationMode = null;
+            el.recommendActions.innerHTML = "";
+            el.recommendList.innerHTML = "";
+            el.recommendState.textContent = "No title selected";
+            return;
+          }
+
+          const chips = [
+            detail.type,
+            detail.year,
+            detail.rated,
+            detail.runtime
+          ]
+            .filter(Boolean)
+            .map(
+              (value) =>
+                '<span style="font-size:0.76rem;padding:5px 10px;border-radius:999px;background:rgba(201,162,39,0.12);border:1px solid rgba(212,175,125,0.25);color:#e0d9c8;">' +
+                escapeHtml(value) +
+                "</span>"
+            )
+            .join("");
+
+          const ratings = (detail.ratings || [])
+            .map(
+              (r) =>
+                '<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:10px;background:rgba(28,26,42,0.6);border:1px solid rgba(212,175,125,0.1);font-size:0.85rem;">' +
+                "<span style='color:#a89f8e;'>" +
+                escapeHtml(r.source) +
+                "</span><strong style='color:#e8c97a;'>" +
+                escapeHtml(r.value) +
+                "</strong></div>"
+            )
+            .join("");
+
+          function line(label, value) {
+            if (!value || (Array.isArray(value) && value.length === 0)) return "";
+            const text = Array.isArray(value) ? value.join(", ") : value;
+            return (
+              '<div style="display:grid;grid-template-columns:110px 1fr;gap:12px;font-size:0.86rem;padding:8px 0;border-bottom:1px solid rgba(212,175,125,0.08);">' +
+              '<div style="color:#a89f8e;">' +
+              escapeHtml(label) +
+              "</div>" +
+              "<div style='color:#e0d9c8;'>" +
+              escapeHtml(text) +
+              "</div></div>"
+            );
+          }
+
+          el.detailsPanel.innerHTML =
+            '<div style="display:grid;grid-template-columns:170px 1fr;gap:16px;">' +
+            "<div>" +
+            renderPoster(detail.posterUrl, detail.title, 255) +
+            "</div>" +
+            "<div>" +
+            '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;">' +
+            "<div>" +
+            '<div style="font-size:1.12rem;font-weight:800;line-height:1.25;color:#f0e9dc;">' +
+            escapeHtml(detail.title) +
+            "</div>" +
+            (detail.released
+              ? '<div style="margin-top:4px;font-size:0.82rem;color:#a89f8e;">Released: ' + escapeHtml(detail.released) + "</div>"
+              : "") +
+            "</div>" +
+            (detail.imdbId
+              ? '<button type="button" data-copy-imdb="' +
+                escapeHtml(detail.imdbId) +
+                '" style="border:1px solid rgba(212,175,125,0.3);border-radius:10px;background:rgba(40,38,55,0.8);color:#e0d9c8;padding:6px 10px;font-size:0.76rem;cursor:pointer;">Copy ' +
+                escapeHtml(detail.imdbId) +
+                "</button>"
+              : "") +
+            "</div>" +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">' +
+            chips +
+            "</div>" +
+            (detail.plot
+              ? '<p style="margin:12px 0 0;font-size:0.88rem;line-height:1.5;color:#c4bcad;">' + escapeHtml(detail.plot) + "</p>"
+              : "") +
+            '<div style="margin-top:12px;display:grid;gap:8px;">' +
+            (ratings ||
+              '<div style="font-size:0.85rem;color:#a89f8e;border:1px dashed rgba(212,175,125,0.2);padding:10px 12px;border-radius:10px;background:rgba(28,26,42,0.3);">No rating feeds available.</div>') +
+            "</div>" +
+            "</div>" +
+            "</div>" +
+            '<div style="margin-top:14px;border-top:1px solid rgba(212,175,125,0.1);padding-top:12px;">' +
+            line("Genres", detail.genres) +
+            line("Actors", detail.actors) +
+            line("Director", detail.directors) +
+            line("Writers", detail.writers) +
+            line("Awards", detail.awards) +
+            line("Languages", detail.languages) +
+            line("Country", detail.countries) +
+            line("Box Office", detail.boxOffice) +
+            line("Production", detail.production) +
+            (detail.totalSeasons
+              ? line("Seasons", String(detail.totalSeasons))
+              : "") +
+            "</div>";
+
+          el.recommendActions.innerHTML = ["similar", "genre", "actor", "director"]
+            .map(function (mode) {
+              const label = mode === "similar" ? "Similar" : "By " + mode.charAt(0).toUpperCase() + mode.slice(1);
+              const isActive = state.recommendationMode === mode;
+              const activeClass = isActive ? " rec-mode-active" : "";
+              return (
+                '<button type="button" data-rec-mode="' +
+                mode +
+                '" class="rec-mode-btn' + activeClass + '" style="border:' +
+                (isActive ? "1px solid rgba(232,201,122,0.45)" : "1px solid rgba(212,175,125,0.18)") +
+                ';border-radius:10px;padding:9px 14px;font-size:0.82rem;font-weight:700;cursor:pointer;color:' +
+                (isActive ? "#1a1814" : "#e0d9c8") +
+                ";background:" +
+                (isActive
+                  ? "linear-gradient(180deg,#e8c97a,#c9a227)"
+                  : "linear-gradient(180deg,rgba(212,175,125,0.18),rgba(212,175,125,0.08))") +
+                ';">' +
+                label +
+                "</button>"
+              );
+            })
+            .join("");
+          el.recommendState.textContent = "Choose a recommendation mode";
+          el.recommendList.innerHTML =
+            '<div style="font-size:0.86rem;color:#a89f8e;border:1px dashed rgba(212,175,125,0.2);padding:12px;border-radius:12px;background:rgba(28,26,42,0.3);">Generate recommendations from this title using metadata overlap.</div>';
+        }
+
+        function renderRecommendations(payload) {
+          const items = (payload && payload.recommendations) || [];
+          if (!items.length) {
+            el.recommendList.innerHTML =
+              '<div style="border:1px dashed rgba(212,175,125,0.2);padding:12px;border-radius:12px;color:#a89f8e;background:rgba(28,26,42,0.3);font-size:0.86rem;">No recommendations found. Try another mode.</div>';
+            return;
+          }
+          el.recommendList.innerHTML = items
+            .map(function (item) {
+              const t = item.title || {};
+              const why = (item.why || []).map(escapeHtml).join(" • ");
+              return (
+                '<button type="button" data-imdb-id="' +
+                escapeHtml(t.imdbId || "") +
+                '" style="text-align:left;border-radius:14px;border:1px solid rgba(212,175,125,0.15);background:rgba(28,26,42,0.5);padding:12px;display:grid;grid-template-columns:74px 1fr;gap:12px;cursor:pointer;color:inherit;transition:border-color 0.15s,background 0.15s;">' +
+                "<div>" +
+                renderPoster(t.posterUrl, t.title || "Poster", 108) +
+                "</div>" +
+                "<div>" +
+                '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">' +
+                '<div style="font-weight:700;font-size:0.9rem;line-height:1.25;color:#f0e9dc;">' +
+                escapeHtml(t.title || "Untitled") +
+                "</div>" +
+                '<div style="font-size:0.76rem;color:#e8c97a;">Score ' +
+                escapeHtml(item.score) +
+                "</div></div>" +
+                '<div style="margin-top:4px;font-size:0.78rem;color:#a89f8e;">' +
+                escapeHtml([t.year, t.type].filter(Boolean).join(" • ")) +
+                "</div>" +
+                (why
+                  ? '<div style="margin-top:6px;font-size:0.8rem;color:#c4bcad;line-height:1.4;">' + why + "</div>"
+                  : "") +
+                "</div></button>"
+              );
+            })
+            .join("");
+        }
+
+        async function runSearch() {
+          const query = (el.searchInput.value || "").trim();
+          if (!query) {
+            el.resultsFeedback.textContent = "Enter a movie or series title to search.";
+            el.resultsGrid.innerHTML = "";
+            return;
+          }
+          state.lastQuery = query;
+          state.plot = el.plotSelect.value || "short";
+          el.resultsFeedback.textContent = "Searching OMDb...";
+          el.resultsGrid.innerHTML = loadingCard(6);
+          el.resultsMeta.textContent = "Loading...";
+
+          try {
+            const data = await getJson("/api/search", {
+              query: query,
+              type: el.typeSelect.value || undefined,
+              year: (el.yearInput.value || "").trim() || undefined,
+              page: 1
+            });
+            state.searchResults = data.results || [];
+            el.resultsMeta.textContent = (data.totalResults ? data.totalResults + " total" : state.searchResults.length + " shown") + " • page " + (data.page || 1);
+            el.resultsFeedback.textContent = state.searchResults.length
+              ? 'Select a title to load details and recommendations.'
+              : "No matches found.";
+            state.selectedId = null;
+            state.selectedDetail = null;
+            renderResults(state.searchResults);
+            renderDetails(null);
+          } catch (error) {
+            el.resultsMeta.textContent = "Search failed";
+            el.resultsFeedback.textContent = error.message || "Search failed";
+            el.resultsGrid.innerHTML = "";
+          }
+        }
+
+        async function loadDetails(imdbId) {
+          if (!imdbId) return;
+          state.selectedId = imdbId;
+          el.detailState.textContent = "Loading details...";
+          renderResults(state.searchResults);
+          el.detailsPanel.innerHTML = loadingCard(1);
+          el.recommendActions.innerHTML = "";
+          el.recommendList.innerHTML = "";
+          el.recommendState.textContent = "Waiting for title details";
+
+          try {
+            const detail = await getJson("/api/title", {
+              imdbId: imdbId,
+              plot: el.plotSelect.value || "short"
+            });
+            state.selectedDetail = detail;
+            el.detailState.textContent = (detail.title || "Title") + (detail.year ? " • " + detail.year : "");
+            renderDetails(detail);
+          } catch (error) {
+            el.detailState.textContent = "Failed to load";
+            el.detailsPanel.innerHTML =
+              '<div style="border:1px solid rgba(220,120,100,0.4);color:#e8c4b8;background:rgba(180,80,60,0.12);padding:14px;border-radius:12px;font-size:0.9rem;">' +
+              escapeHtml(error.message || "Failed to load details") +
+              "</div>";
+          }
+        }
+
+        async function loadRecommendations(mode) {
+          if (!state.selectedDetail || !state.selectedDetail.imdbId) return;
+          state.recommendationMode = mode;
+          el.recommendActions.querySelectorAll(".rec-mode-btn").forEach(function (btn) {
+            btn.classList.toggle("rec-mode-active", btn.getAttribute("data-rec-mode") === mode);
+            if (btn.getAttribute("data-rec-mode") === mode) {
+              btn.style.background = "linear-gradient(180deg,#e8c97a,#c9a227)";
+              btn.style.color = "#1a1814";
+              btn.style.border = "1px solid rgba(232,201,122,0.45)";
+            } else {
+              btn.style.background = "linear-gradient(180deg,rgba(212,175,125,0.18),rgba(212,175,125,0.08))";
+              btn.style.color = "#e0d9c8";
+              btn.style.border = "1px solid rgba(212,175,125,0.18)";
+            }
+          });
+          el.recommendState.textContent = "Generating " + mode + " recommendations...";
+          el.recommendList.innerHTML = loadingCard(3);
+          try {
+            const data = await getJson("/api/recommend", {
+              imdbId: state.selectedDetail.imdbId,
+              mode: mode
+            });
+            el.recommendState.textContent = (data.recommendations || []).length + " " + mode + " recommendations";
+            renderRecommendations(data);
+          } catch (error) {
+            el.recommendState.textContent = "Recommendation failed";
+            el.recommendList.innerHTML =
+              '<div style="border:1px solid rgba(220,120,100,0.4);color:#e8c4b8;background:rgba(180,80,60,0.12);padding:14px;border-radius:12px;font-size:0.9rem;">' +
+              escapeHtml(error.message || "Failed to generate recommendations") +
+              "</div>";
+          }
+        }
+
+        document.addEventListener("click", function (event) {
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+
+          const chip = target.closest("[data-chip]");
+          if (chip) {
+            el.searchInput.value = chip.getAttribute("data-chip") || "";
+            runSearch();
+            return;
+          }
+
+          const resultBtn = target.closest("[data-imdb-id]");
+          if (resultBtn) {
+            loadDetails(resultBtn.getAttribute("data-imdb-id"));
+            return;
+          }
+
+          const recBtn = target.closest("[data-rec-mode]");
+          if (recBtn) {
+            loadRecommendations(recBtn.getAttribute("data-rec-mode"));
+            return;
+          }
+
+          const copyBtn = target.closest("[data-copy-imdb]");
+          if (copyBtn) {
+            const value = copyBtn.getAttribute("data-copy-imdb") || "";
+            if (navigator.clipboard && value) {
+              navigator.clipboard.writeText(value).catch(function () {});
+            }
+            copyBtn.textContent = "Copied";
+            setTimeout(function () {
+              copyBtn.textContent = "Copy " + value;
+            }, 1000);
+          }
+        });
+
+        el.searchBtn.addEventListener("click", runSearch);
+        el.searchInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") runSearch();
+        });
+        el.plotSelect.addEventListener("change", function () {
+          if (state.selectedId) loadDetails(state.selectedId);
+        });
+
+        setTheme(getTheme());
+        document.getElementById("theme-dark").addEventListener("click", function () { setTheme("dark"); });
+        document.getElementById("theme-light").addEventListener("click", function () { setTheme("light"); });
+
+        function applyResponsiveTweaks() {
+          const isNarrow = window.innerWidth < 960;
+          document.getElementById("content-grid").style.gridTemplateColumns = isNarrow ? "1fr" : "1.05fr 1.35fr";
+          document.getElementById("search-grid").style.gridTemplateColumns = isNarrow ? "1fr 1fr" : "1.8fr 0.8fr 0.7fr 0.7fr auto";
+          if (window.innerWidth < 640) {
+            document.getElementById("search-grid").style.gridTemplateColumns = "1fr";
+          }
+        }
+
+        window.addEventListener("resize", applyResponsiveTweaks);
+        applyResponsiveTweaks();
+        renderDetails(null);
+      })();
+    </script>
+  </body>
+</html>

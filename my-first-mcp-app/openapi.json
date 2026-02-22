@@ -1,0 +1,116 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "World Time MCP Server",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "https://YOUR_NGROK_DOMAIN"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Health/info endpoint",
+        "responses": {
+          "200": {
+            "description": "Server metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "name": {
+                      "type": "string",
+                      "const": "world-time-widget-server"
+                    },
+                    "mcp": {
+                      "type": "string",
+                      "const": "/mcp"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "name",
+                    "mcp",
+                    "message"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "get": {
+        "summary": "Open MCP SSE session",
+        "description": "Opens a Server-Sent Events stream for MCP transport.",
+        "responses": {
+          "200": {
+            "description": "SSE stream established",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Session already active",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "An MCP session is already active."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mcp/messages": {
+      "post": {
+        "summary": "Send MCP client message to active SSE transport",
+        "description": "Must call GET /mcp first.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MCP/JSON-RPC message envelope (handled by SDK transport)"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Message accepted/handled by MCP transport"
+          },
+          "400": {
+            "description": "No active session",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "No active MCP session. Connect with GET /mcp first."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

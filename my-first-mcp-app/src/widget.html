@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>World Time Widget</title>
+    <!-- Inline styles only: ChatGPT's widget iframe often blocks <style> tags (CSP).
+         Using style="" on each element ensures the widget renders and shows CSS in ChatGPT. -->
+  </head>
+  <body style="margin:0;font-family:'Avenir Next','Segoe UI',sans-serif;color:#0c1117;background:radial-gradient(circle at 12% 18%,#113d6b 0%,#001f3f 42%),linear-gradient(120deg,#001f3f,#001933);min-height:100vh;display:grid;place-items:center;padding:20px;box-sizing:border-box;">
+    <main class="widget" aria-live="polite" style="width:min(760px,100%);background:linear-gradient(160deg,#ffffff 0%,#f8fbff 100%);border-radius:20px;padding:22px;border:1px solid #dbe7f4;box-shadow:0 24px 52px rgba(0,0,0,0.28);box-sizing:border-box;">
+      <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;font-size:0.76rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#9f1239;background:#ffe4ec;border:1px solid #fecdd9;">
+        <span style="width:8px;height:8px;border-radius:50%;background:#e11d48;flex-shrink:0;"></span>
+        Live Widget Active
+      </div>
+      <h1 style="margin:0 0 4px;font-size:clamp(1.2rem,2vw,1.6rem);letter-spacing:0.01em;color:#0c1117;">Live World Clocks</h1>
+      <p style="margin:0 0 18px;color:#4a5568;font-size:0.92rem;">India Standard Time and New York local time</p>
+
+      <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
+        <article style="border-radius:14px;border:1px solid #d7e0ea;border-left:6px solid #f97316;padding:14px;background:linear-gradient(180deg,#fbfdff 0%,#f2f7fd 100%);box-sizing:border-box;">
+          <div style="font-size:0.86rem;color:#4a5568;margin-bottom:8px;">India (IST) · Asia/Kolkata</div>
+          <div style="font-size:clamp(1.1rem,2.4vw,1.5rem);font-weight:800;color:#0f172a;line-height:1.25;letter-spacing:0.02em;" id="india-time">--:--:--</div>
+          <div style="margin-top:4px;color:#2c3e50;font-size:0.9rem;" id="india-date">Loading...</div>
+        </article>
+
+        <article style="border-radius:14px;border:1px solid #d7e0ea;border-left:6px solid #14b8a6;padding:14px;background:linear-gradient(180deg,#fbfdff 0%,#f2f7fd 100%);box-sizing:border-box;">
+          <div style="font-size:0.86rem;color:#4a5568;margin-bottom:8px;">USA (New York) · America/New_York</div>
+          <div style="font-size:clamp(1.1rem,2.4vw,1.5rem);font-weight:800;color:#0f172a;line-height:1.25;letter-spacing:0.02em;" id="newyork-time">--:--:--</div>
+          <div style="margin-top:4px;color:#2c3e50;font-size:0.9rem;" id="newyork-date">Loading...</div>
+        </article>
+      </section>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <span style="font-size:0.72rem;font-weight:700;letter-spacing:0.03em;text-transform:uppercase;padding:5px 8px;border-radius:999px;color:#9a3412;background:#ffedd5;border:1px solid #fed7aa;">IST</span>
+        <span style="font-size:0.72rem;font-weight:700;letter-spacing:0.03em;text-transform:uppercase;padding:5px 8px;border-radius:999px;color:#0f766e;background:#ccfbf1;border:1px solid #99f6e4;">New York</span>
+      </div>
+
+      <div style="margin-top:14px;font-size:0.8rem;color:#5b6776;" id="generated-at">Refreshing every second</div>
+    </main>
+
+    <script>
+      const zones = {
+        india: "Asia/Kolkata",
+        newyork: "America/New_York"
+      };
+
+      const formatters = {
+        indiaTime: new Intl.DateTimeFormat("en-IN", {
+          timeZone: zones.india,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        }),
+        indiaDate: new Intl.DateTimeFormat("en-IN", {
+          timeZone: zones.india,
+          weekday: "short",
+          month: "short",
+          day: "2-digit",
+          year: "numeric"
+        }),
+        newYorkTime: new Intl.DateTimeFormat("en-US", {
+          timeZone: zones.newyork,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        }),
+        newYorkDate: new Intl.DateTimeFormat("en-US", {
+          timeZone: zones.newyork,
+          weekday: "short",
+          month: "short",
+          day: "2-digit",
+          year: "numeric"
+        })
+      };
+
+      function render() {
+        const now = new Date();
+
+        document.getElementById("india-time").textContent = formatters.indiaTime.format(now);
+        document.getElementById("india-date").textContent = formatters.indiaDate.format(now);
+
+        document.getElementById("newyork-time").textContent = formatters.newYorkTime.format(now);
+        document.getElementById("newyork-date").textContent = formatters.newYorkDate.format(now);
+
+        document.getElementById("generated-at").textContent =
+          "Updated at " +
+          now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      }
+
+      render();
+      setInterval(render, 1000);
+    </script>
+  </body>
+</html>
